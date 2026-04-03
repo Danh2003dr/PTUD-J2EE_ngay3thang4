@@ -1,0 +1,65 @@
+{
+  "info": {
+    "name": "NNPTUD Messages API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "token", "value": "THAY_BANG_JWT_SAU_LOGIN" },
+    { "key": "otherUserId", "value": "THAY_BANG_OBJECT_ID_USER_NHAN" }
+  ],
+  "item": [
+    {
+      "name": "GET danh sach tin cuoi (moi cuoc hoi thoai)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/api/v1/messages"
+      }
+    },
+    {
+      "name": "GET toan bo tin voi mot user",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/api/v1/messages/{{otherUserId}}"
+      }
+    },
+    {
+      "name": "POST tin nhan text",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"to\": \"{{otherUserId}}\",\n  \"text\": \"Xin chao\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/messages"
+      }
+    },
+    {
+      "name": "POST tin nhan kem file",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "to", "value": "{{otherUserId}}", "type": "text" },
+            { "key": "file", "type": "file", "src": "" }
+          ]
+        },
+        "url": "{{baseUrl}}/api/v1/messages"
+      }
+    }
+  ]
+}

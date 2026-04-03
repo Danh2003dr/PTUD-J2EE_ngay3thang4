@@ -79,5 +79,10 @@ module.exports = {
         storage: storageSetting,
         limits: 5 * 1024 * 1024,
         fileFilter: filterUserImport
+    }),
+    /** Tin nhắn đính kèm file (bất kỳ loại file) */
+    uploadMessageFile: multer({
+        storage: storageSetting,
+        limits: 10 * 1024 * 1024
     })
 }
