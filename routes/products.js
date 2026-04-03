@@ -3,7 +3,6 @@ var router = express.Router();
 let slugify = require('slugify')
 let productSchema = require('../schemas/products')
 let inventorySchema = require('../schemas/inventories')
-let mongoose = require('mongoose')
 
 /* GET users listing. */
 ///api/v1/products
@@ -55,8 +54,6 @@ router.get('/:id', async function (req, res, next) {
   }
 });
 router.post('/', async function (req, res, next) {
-  let session = await mongoose.startSession();
-  session.startTransaction()
   try {
     let newObj = new productSchema({
       title: req.body.title,
@@ -68,19 +65,15 @@ router.post('/', async function (req, res, next) {
       category: req.body.category,
       images: req.body.images
     })
-    await newObj.save({ session })
+    await newObj.save()
     console.log(newObj);
     let newInventory = new inventorySchema({
       product: newObj._id
     })
-    await newInventory.save({ session })
-    await session.commitTransaction();
-    await session.endSession()
+    await newInventory.save()
     await newInventory.populate('product')
     res.send(newInventory);
   } catch (error) {
-    await session.abortTransaction();
-    await session.endSession()
     res.status(404).send(error.message);
   }
 })

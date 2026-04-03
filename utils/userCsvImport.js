@@ -1,7 +1,6 @@
 const path = require("path");
 const crypto = require("crypto");
 const ExcelJS = require("exceljs");
-const mongoose = require("mongoose");
 const roleModel = require("../schemas/roles");
 const cartSchema = require("../schemas/carts");
 const userController = require("../controllers/users");
@@ -143,51 +142,42 @@ async function importParsedRows(parsedRows, sendCredentialsMail) {
             continue;
         }
 
-        const session = await mongoose.startSession();
         let committed = false;
         let plainPass = "";
+        const existsUser = await userController.FindByUsername(row.username);
+        const existsEmail = await userController.FindByEmail(row.email);
+        if (existsUser || existsEmail) {
+            results.push({
+                username: row.username,
+                email: row.email,
+                status: "error",
+                reason: "Trùng username hoặc email",
+            });
+            continue;
+        }
         try {
-            session.startTransaction();
-            const existsUser = await userController.FindByUsername(row.username);
-            const existsEmail = await userController.FindByEmail(row.email);
-            if (existsUser || existsEmail) {
-                await session.abortTransaction();
-                results.push({
-                    username: row.username,
-                    email: row.email,
-                    status: "error",
-                    reason: "Trùng username hoặc email",
-                });
-            } else {
-                plainPass = randomPassword16();
-                const newUser = userController.CreateAnUser(
-                    row.username,
-                    plainPass,
-                    row.email,
-                    userRole._id,
-                    row.username,
-                    undefined,
-                    false,
-                    0
-                );
-                await newUser.save({ session });
-                const newCart = new cartSchema({ user: newUser._id });
-                await newCart.save({ session });
-                await session.commitTransaction();
-                committed = true;
-            }
+            plainPass = randomPassword16();
+            const newUser = userController.CreateAnUser(
+                row.username,
+                plainPass,
+                row.email,
+                userRole._id,
+                row.username,
+                undefined,
+                false,
+                0
+            );
+            await newUser.save();
+            const newCart = new cartSchema({ user: newUser._id });
+            await newCart.save();
+            committed = true;
         } catch (e) {
-            try {
-                await session.abortTransaction();
-            } catch (abortErr) { /* ignore */ }
             results.push({
                 username: row.username,
                 email: row.email,
                 status: "error",
                 reason: e.message,
             });
-        } finally {
-            await session.endSession();
         }
 
         if (!committed) continue;

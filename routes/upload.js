@@ -6,7 +6,6 @@ let exceljs = require('exceljs')
 let categoryModel = require('../schemas/categories');
 let productModel = require('../schemas/products')
 let inventoryModel = require('../schemas/inventories')
-let mongoose = require('mongoose')
 let slugify = require('slugify')
 
 router.post('/one_file', uploadImage.single('file'), function (req, res, next) {
@@ -83,8 +82,6 @@ router.post('/excel', uploadExcel.single('file'), async function (req, res, next
             result.push(rowErrors);
             continue;
         }
-        let session = await mongoose.startSession();
-        session.startTransaction()
         try {
             let newObj = new productModel({
                 sku:sku,
@@ -96,21 +93,17 @@ router.post('/excel', uploadExcel.single('file'), async function (req, res, next
                 description: title,
                 category: categoriesMap.get(category)
             })
-            await newObj.save({ session })
+            await newObj.save()
             let newInventory = new inventoryModel({
                 product: newObj._id,
                 stock: stock
             })
-            await newInventory.save({ session })
-            await session.commitTransaction();
-            await session.endSession()
+            await newInventory.save()
             await newInventory.populate('product')
             getSku.push(sku);
             getTitle.push(title)
             result.push(newInventory);
         } catch (error) {
-            await session.abortTransaction();
-            await session.endSession()
             result.push(error.message);
         }
         //khong co loi
